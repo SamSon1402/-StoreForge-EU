@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StoreForge-EU — Multi-country store onboarding pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000000;
+  --bg-card:#0a0a0c;
+  --bg-elevated:#131317;
+  --border:rgba(255,255,255,0.08);
+  --border-strong:rgba(255,255,255,0.16);
+  --text:#f4f4f6;
+  --text-secondary:#9a9aa4;
+  --text-muted:#5f5f68;
+  --violet:#7b61ff;
+  --blue:#4a78ff;
+  --green:#34d399;
+  --amber:#f5b04a;
+  --red:#ff5d5d;
+  --mono:'JetBrains Mono',monospace;
+  --display:'Space Grotesk',sans-serif;
+  --body:'Inter',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  position:relative;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(70% 55% at 100% 0%, rgba(123,97,255,0.14) 0%, transparent 55%),
+    radial-gradient(60% 50% at 0% 100%, rgba(74,120,255,0.10) 0%, transparent 55%),
+    radial-gradient(40% 40% at 90% 90%, rgba(255,93,93,0.04) 0%, transparent 60%);
+}
+.wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 28px}
+
+/* Header */
+.header{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);background:rgba(0,0,0,0.55);border-bottom:1px solid var(--border)}
+.header-inner{max-width:1280px;margin:0 auto;padding:16px 28px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.brand-name{font-family:var(--display);font-weight:600;font-size:1.05rem;letter-spacing:-0.01em}
+.brand-sub{font-size:0.62rem;color:var(--text-muted);letter-spacing:0.14em;text-transform:uppercase;font-family:var(--mono)}
+.nav{display:flex;gap:8px;align-items:center}
+.chip{font-family:var(--mono);font-size:0.66rem;color:var(--text-secondary);border:1px solid var(--border);padding:6px 11px;border-radius:999px}
+.chip.live{color:var(--green);border-color:rgba(52,211,153,0.35)}
+.chip.live::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:middle;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* Hero */
+.hero{padding:64px 0 40px;max-width:920px}
+.eyebrow{font-family:var(--mono);font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--violet);margin-bottom:20px}
+.hero h1{font-family:var(--display);font-weight:700;font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.02;letter-spacing:-0.03em;margin-bottom:18px}
+.hero h1 .dim{color:var(--text-muted)}
+.hero p{font-size:1.06rem;line-height:1.6;color:var(--text-secondary);max-width:680px}
+.hero .meta{margin-top:22px;display:flex;gap:22px;flex-wrap:wrap;font-size:0.8rem;color:var(--text-muted);font-family:var(--mono)}
+.hero .meta b{color:var(--text);font-weight:600}
+
+/* Buttons */
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:34px 0 8px}
+.btn{font-family:var(--body);font-weight:600;font-size:0.9rem;padding:13px 22px;border-radius:999px;cursor:pointer;border:1px solid transparent;transition:.2s;display:inline-flex;align-items:center;gap:9px}
+.btn-primary{background:#fff;color:#000}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(255,255,255,0.12)}
+.btn-ghost{background:transparent;color:var(--text);border-color:var(--border-strong)}
+.btn-ghost:hover{background:rgba(255,255,255,0.04)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* Pipeline flow */
+.section-label{font-family:var(--mono);font-size:0.7rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-muted);margin:48px 0 16px;display:flex;align-items:center;gap:12px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:860px){.flow{grid-template-columns:repeat(2,1fr)}}
+.stage{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:18px 16px;position:relative;transition:.35s}
+.stage .num{font-family:var(--mono);font-size:0.66rem;color:var(--text-muted)}
+.stage .sname{font-family:var(--display);font-weight:600;font-size:0.98rem;margin:8px 0 4px}
+.stage .sdesc{font-size:0.74rem;color:var(--text-secondary);line-height:1.45}
+.stage .sbar{height:3px;background:var(--bg-elevated);border-radius:3px;margin-top:14px;overflow:hidden}
+.stage .sbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--blue));transition:width .4s}
+.stage.active{border-color:rgba(123,97,255,0.55);box-shadow:0 0 0 1px rgba(123,97,255,0.25),0 14px 40px rgba(123,97,255,0.12)}
+.stage.done{border-color:rgba(52,211,153,0.35)}
+.stage.done .num{color:var(--green)}
+
+/* Metric tiles */
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-top:8px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--bg-card);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+.panel-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel-head h3{font-family:var(--display);font-weight:600;font-size:0.96rem;display:flex;align-items:center;gap:9px}
+.panel-head .hint{font-family:var(--mono);font-size:0.68rem;color:var(--text-muted)}
+.panel-body{padding:20px}
+
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:560px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--bg-elevated);border:1px solid var(--border);border-radius:13px;padding:16px}
+.metric .mv{font-family:var(--mono);font-weight:600;font-size:1.5rem;letter-spacing:-0.02em}
+.metric .ml{font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-top:4px}
+.metric.violet .mv{color:#a18bff}
+.metric.blue .mv{color:#7ea0ff}
+.metric.green .mv{color:var(--green)}
+.metric.amber .mv{color:var(--amber)}
+
+/* Country board */
+.country{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--border)}
+.country:last-child{border-bottom:none}
+.flag{width:30px;height:22px;border-radius:4px;flex:none;border:1px solid var(--border);overflow:hidden;display:flex}
+.flag span{flex:1}
+.country .cinfo{flex:1;min-width:0}
+.country .cname{font-weight:600;font-size:0.88rem}
+.country .cnum{font-family:var(--mono);font-size:0.68rem;color:var(--text-muted)}
+.country .ctrack{height:6px;background:var(--bg-elevated);border-radius:6px;margin-top:7px;overflow:hidden}
+.country .ctrack i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--violet),var(--blue));transition:width .5s}
+.country .cpct{font-family:var(--mono);font-size:0.8rem;color:var(--text-secondary);width:42px;text-align:right}
+
+/* Log */
+.log{height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:7px}
+.log-empty{color:var(--text-muted);font-size:0.82rem;text-align:center;padding:40px 10px}
+.log-row{display:flex;align-items:center;gap:11px;padding:9px 12px;background:var(--bg-elevated);border:1px solid var(--border);border-left:2px solid var(--border);border-radius:10px;animation:slin .3s}
+.log-row.merge{border-left-color:var(--amber)}
+.log-row.ready{border-left-color:var(--green)}
+.log-row.dev{border-left-color:var(--blue)}
+@keyframes slin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.log-dot{width:7px;height:7px;border-radius:50%;flex:none}
+.log-row.merge .log-dot{background:var(--amber)}
+.log-row.ready .log-dot{background:var(--green)}
+.log-row.dev .log-dot{background:var(--blue)}
+.log-main{flex:1;min-width:0}
+.log-t{font-size:0.8rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log-m{font-family:var(--mono);font-size:0.64rem;color:var(--text-muted)}
+.log-tag{font-family:var(--mono);font-size:0.62rem;color:var(--text-secondary);border:1px solid var(--border);padding:2px 7px;border-radius:5px;flex:none}
+
+/* dbt tests */
+.tests{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.test{display:flex;align-items:center;gap:10px;font-size:0.78rem;padding:9px 12px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px}
+.test .tstatus{font-family:var(--mono);font-size:0.62rem;padding:2px 7px;border-radius:5px;flex:none}
+.test .tstatus.pass{color:var(--green);background:rgba(52,211,153,0.1)}
+.test .tstatus.wait{color:var(--text-muted);background:var(--bg-card)}
+.test .tname{flex:1;font-family:var(--mono);color:var(--text-secondary)}
+.test .tcount{font-family:var(--mono);color:var(--text-muted);font-size:0.7rem}
+
+.footer-note{margin:54px 0 60px;padding-top:22px;border-top:1px solid var(--border);font-size:0.78rem;color:var(--text-muted);line-height:1.6;font-family:var(--mono)}
+.footer-note b{color:var(--text-secondary)}
+
+/* Overlay */
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.92);display:none;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.overlay.show{display:flex}
+.loader{display:grid;grid-template-columns:repeat(4,12px);grid-auto-rows:12px;gap:5px;margin-bottom:26px}
+.loader span{background:var(--violet);border-radius:3px;animation:lp 1.3s ease-in-out infinite}
+.loader span:nth-child(3n){background:var(--blue)}
+.loader span:nth-child(4n){background:#fff}
+@keyframes lp{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+.ov-t{font-family:var(--display);font-weight:600;font-size:1.05rem;margin-bottom:6px}
+.ov-s{font-family:var(--mono);font-size:0.78rem;color:var(--text-muted);margin-bottom:20px}
+.ov-bar{width:260px;height:4px;background:var(--bg-elevated);border-radius:3px;overflow:hidden}
+.ov-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--blue));transition:width .25s}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;z-index:300;background:var(--bg-card);border:1px solid var(--border-strong);border-radius:13px;padding:13px 18px;display:flex;gap:11px;align-items:center;box-shadow:0 18px 50px rgba(0,0,0,0.6);transform:translateY(120px);opacity:0;transition:.4s cubic-bezier(.4,0,.2,1)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast .ti{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.toast .tt{font-size:0.84rem;font-weight:600}
+.toast .tm{font-size:0.7rem;color:var(--text-muted);font-family:var(--mono)}
+::-webkit-scrollbar{width:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="mark">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="9" stroke="url(#g1)" stroke-width="1.4"/>
+          <path d="M9 22V12l8 5 8-5v10" stroke="url(#g1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="34" y2="34"><stop stop-color="#7b61ff"/><stop offset="1" stop-color="#4a78ff"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">StoreForge-EU</div>
+        <div class="brand-sub">Demo · Médiaperformances</div>
+      </div>
+    </div>
+    <div class="nav">
+      <span class="chip">GCP · BigQuery</span>
+      <span class="chip">dbt · Dataform</span>
+      <span class="chip live" id="hdrState">idle</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Store &amp; device onboarding</div>
+    <h1>One clean store reference layer<br><span class="dim">across four countries.</span></h1>
+    <p>The Mousquetaires rollout reaches 2,000+ Intermarché and Bricomarché stores in France, Belgium, Poland and Portugal. StoreForge-EU ingests raw store and IoT-device feeds, merges duplicates, standardises every record, and flags which sales areas are ready to receive a campaign.</p>
+    <div class="meta">
+      <span><b id="mTotal">2,255</b> stores in scope</span>
+      <span><b id="mCountries">4</b> countries</span>
+      <span><b>FR · BE · PL · PT</b></span>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="runBtn" onclick="run()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 2l9 5-9 5V2z" fill="currentColor"/></svg>
+        Run onboarding
+      </button>
+      <button class="btn btn-ghost" onclick="reset()">Reset</button>
+    </div>
+  </section>
+
+  <div class="section-label">Pipeline stages</div>
+  <div class="flow" id="flow">
+    <div class="stage" data-i="0"><div class="num">01</div><div class="sname">Ingest</div><div class="sdesc">Pull store &amp; device feeds from retailer + Azure IoT side</div><div class="sbar"><i></i></div></div>
+    <div class="stage" data-i="1"><div class="num">02</div><div class="sname">Deduplicate</div><div class="sdesc">Match &amp; merge the same store across sources</div><div class="sbar"><i></i></div></div>
+    <div class="stage" data-i="2"><div class="num">03</div><div class="sname">Standardise</div><div class="sdesc">Normalise names, addresses, banner, sales areas</div><div class="sbar"><i></i></div></div>
+    <div class="stage" data-i="3"><div class="num">04</div><div class="sname">Map devices</div><div class="sdesc">Bind ESL, e-paper &amp; DOOH screens to each area</div><div class="sbar"><i></i></div></div>
+    <div class="stage" data-i="4"><div class="num">05</div><div class="sname">Validate</div><div class="sdesc">Run dbt tests, mark stores campaign-ready</div><div class="sbar"><i></i></div></div>
+  </div>
+
+  <div class="metrics" style="margin-bottom:18px">
+    <div class="metric blue"><div class="mv" id="kIngested">0</div><div class="ml">Stores ingested</div></div>
+    <div class="metric amber"><div class="mv" id="kMerged">0</div><div class="ml">Duplicates merged</div></div>
+    <div class="metric blue"><div class="mv" id="kDevices">0</div><div class="ml">Devices mapped</div></div>
+    <div class="metric green"><div class="mv" id="kReady">0</div><div class="ml">Campaign-ready</div></div>
+    <div class="metric violet"><div class="mv" id="kTests">0<span style="color:var(--text-muted);font-size:1rem">/142</span></div><div class="ml">dbt tests passed</div></div>
+    <div class="metric green"><div class="mv" id="kCoverage">0%</div><div class="ml">Readiness coverage</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-head"><h3>Onboarding activity</h3><span class="hint" id="logCount">0 events</span></div>
+      <div class="panel-body"><div class="log" id="log"><div class="log-empty">Run the pipeline to stream onboarding events.</div></div></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="panel">
+        <div class="panel-head"><h3>Country rollout</h3></div>
+        <div class="panel-body" id="countries"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Data quality (dbt)</h3></div>
+        <div class="panel-body">
+          <div class="tests" id="tests"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    Demo only — figures are simulated. <b>Stack mapped to the role:</b> GCP / BigQuery + dbt &amp; Dataform models, Terraform-managed, GitLab CI. The store reference layer is the deployment foundation the RAT platform delivers campaigns onto.
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="loader"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="ov-t">Spinning up the pipeline</div>
+  <div class="ov-s" id="ovStage">Connecting to BigQuery…</div>
+  <div class="ov-bar"><i id="ovBar"></i></div>
+</div>
+
+<div class="toast" id="toast"><div class="ti"></div><div><div class="tt" id="toastT">Done</div><div class="tm" id="toastM"></div></div></div>
+
+<script>
+const COUNTRIES=[
+  {code:'FR',name:'France',stores:1820,colors:['#0055A4','#fff','#EF4135']},
+  {code:'BE',name:'Belgium',stores:95,colors:['#000','#FAE042','#ED2939']},
+  {code:'PL',name:'Poland',stores:210,colors:['#fff','#fff','#DC143C'],half:true},
+  {code:'PT',name:'Portugal',stores:130,colors:['#046A38','#046A38','#DA291C']}
+];
+const TOTAL=COUNTRIES.reduce((a,c)=>a+c.stores,0);
+const DEV_PER_STORE=42;
+const TEST_DEFS=[
+  {n:'unique_store_key',c:2255},
+  {n:'not_null_geo_coords',c:2255},
+  {n:'accepted_banner_values',c:2255},
+  {n:'fk_device__store',c:94710},
+  {n:'freshness_iot_feed',c:1},
+];
+let running=false, raf=null;
+
+function $(id){return document.getElementById(id)}
+function fmt(n){return Math.round(n).toLocaleString('en-US')}
+
+function buildCountries(){
+  $('countries').innerHTML=COUNTRIES.map((c,i)=>{
+    let flag;
+    if(c.half){flag=`<span style="background:#fff"></span><span style="background:#DC143C"></span>`;}
+    else{flag=c.colors.map(col=>`<span style="background:${col}"></span>`).join('');}
+    return `<div class="country">
+      <div class="flag">${flag}</div>
+      <div class="cinfo"><div class="cname">${c.name}</div><div class="cnum">${fmt(c.stores)} stores</div>
+        <div class="ctrack"><i id="ct${i}"></i></div></div>
+      <div class="cpct" id="cp${i}">0%</div>
+    </div>`;
+  }).join('');
+}
+function buildTests(){
+  $('tests').innerHTML=TEST_DEFS.map((t,i)=>`
+    <div class="test"><span class="tstatus wait" id="ts${i}">queued</span>
+      <span class="tname">${t.n}</span><span class="tcount" id="tc${i}">${fmt(t.c)} rows</span></div>`).join('');
+}
+buildCountries();buildTests();
+
+const LOG_TPL=[
+  {t:'Intermarché Saint-Denis (FR) ingested',m:'src: retailer_feed · area: 7 zones',tag:'INGEST',cls:''},
+  {t:'Merged 3 source rows → 1 store',m:'fuzzy match on siret + geo',tag:'DEDUP',cls:'merge'},
+  {t:'Bricomarché Liège (BE) standardised',m:'banner=Bricomarché · postal normalised',tag:'STD',cls:''},
+  {t:'48 ESL + 6 e-paper bound to areas',m:'azure_iot.device_registry',tag:'DEVICES',cls:'dev'},
+  {t:'Intermarché Gdańsk (PL) campaign-ready',m:'all dbt tests passed',tag:'READY',cls:'ready'},
+  {t:'Bricomarché Porto (PT) standardised',m:'sales areas mapped: 5',tag:'STD',cls:''},
+  {t:'Merged 2 duplicate stores',m:'same address, different feeds',tag:'DEDUP',cls:'merge'},
+  {t:'DOOH endcap screens linked',m:'12 screens · proximity layout',tag:'DEVICES',cls:'dev'},
+  {t:'Intermarché Lyon Confluence ready',m:'coverage updated',tag:'READY',cls:'ready'},
+];
+let logIdx=0,logTotal=0;
+function pushLog(){
+  const tpl=LOG_TPL[logIdx%LOG_TPL.length];logIdx++;logTotal++;
+  const log=$('log');
+  if(log.querySelector('.log-empty'))log.innerHTML='';
+  const row=document.createElement('div');
+  row.className='log-row '+tpl.cls;
+  row.innerHTML=`<div class="log-dot"></div><div class="log-main"><div class="log-t">${tpl.t}</div><div class="log-m">${tpl.m}</div></div><div class="log-tag">${tpl.tag}</div>`;
+  log.insertBefore(row,log.firstChild);
+  while(log.children.length>22)log.removeChild(log.lastChild);
+  $('logCount').textContent=logTotal+' events';
+}
+
+const overlayStages=['Connecting to BigQuery…','Loading dbt manifest…','Resolving Dataform refs…','Reading Azure IoT registry…','Starting onboarding…'];
+function run(){
+  if(running)return;
+  const ov=$('overlay'),bar=$('ovBar'),st=$('ovStage');
+  ov.classList.add('show');let p=0,si=0;
+  const t=setInterval(()=>{
+    p=Math.min(100,p+Math.random()*16+8);bar.style.width=p+'%';
+    const ni=Math.min(overlayStages.length-1,Math.floor(p/100*overlayStages.length));
+    if(ni!==si){si=ni;st.textContent=overlayStages[si]}
+    if(p>=100){clearInterval(t);setTimeout(()=>{ov.classList.remove('show');start()},280)}
+  },90);
+}
+
+function start(){
+  running=true;
+  $('runBtn').disabled=true;$('hdrState').textContent='running';
+  toast('Onboarding started','Streaming 2,255 stores across 4 countries');
+  const stages=document.querySelectorAll('.stage');
+  let ingested=0,merged=0,devices=0,ready=0,tests=0;
+  const tot=TOTAL, totMerged=Math.round(TOTAL*0.11), totDev=TOTAL*DEV_PER_STORE, totReady=Math.round(TOTAL*0.94);
+  const start=performance.now();const DUR=9000;
+  let lastLog=0;let stageMark=-1;
+  const cCum=[];let acc=0;COUNTRIES.forEach(c=>{acc+=c.stores;cCum.push(acc)});
+
+  function frame(now){
+    let p=Math.min(1,(now-start)/DUR);
+    const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2; // easeInOut
+    ingested=tot*Math.min(1,e*1.05);
+    merged=totMerged*Math.min(1,e*1.1);
+    devices=totDev*Math.min(1,Math.max(0,(e-0.15)/0.85));
+    ready=totReady*Math.min(1,Math.max(0,(e-0.3)/0.7));
+    tests=142*Math.min(1,Math.max(0,(e-0.55)/0.45));
+
+    $('kIngested').textContent=fmt(ingested);
+    $('kMerged').textContent=fmt(merged);
+    $('kDevices').textContent=fmt(devices);
+    $('kReady').textContent=fmt(ready);
+    $('kTests').firstChild.textContent=fmt(tests);
+    $('kCoverage').textContent=Math.round(ready/tot*100)+'%';
+
+    // country bars (sequential fill weighted by share)
+    let done=ingested;
+    let prev=0;
+    COUNTRIES.forEach((c,i)=>{
+      const lo=prev,hi=cCum[i];prev=hi;
+      let f=Math.min(1,Math.max(0,(done-lo)/(hi-lo)));
+      const pct=Math.round(f*100);
+      const ct=$('ct'+i),cp=$('cp'+i);if(ct){ct.style.width=pct+'%';cp.textContent=pct+'%'}
+    });
+
+    // stages
+    const sIndex=Math.min(4,Math.floor(e*5.0));
+    stages.forEach((s,i)=>{
+      s.classList.toggle('active',i===sIndex);
+      s.classList.toggle('done',i<sIndex);
+      const bar=s.querySelector('.sbar i');
+      if(i<sIndex)bar.style.width='100%';
+      else if(i===sIndex)bar.style.width=Math.round((e*5-i)*100)+'%';
+    });
+
+    // dbt tests reveal
+    const passCount=Math.floor(Math.max(0,(e-0.55)/0.45)*TEST_DEFS.length+0.001);
+    for(let i=0;i<TEST_DEFS.length;i++){
+      const ts=$('ts'+i);if(!ts)continue;
+      if(i<passCount){ts.className='tstatus pass';ts.textContent='pass'}
+      else if(i===passCount&&e>0.55){ts.className='tstatus wait';ts.textContent='running'}
+    }
+
+    if(now-lastLog>520){pushLog();lastLog=now}
+
+    if(p<1){raf=requestAnimationFrame(frame)}
+    else{finish()}
+  }
+  raf=requestAnimationFrame(frame);
+}
+
+function finish(){
+  running=false;
+  $('runBtn').disabled=false;$('hdrState').textContent='complete';
+  document.querySelectorAll('.stage').forEach(s=>{s.classList.remove('active');s.classList.add('done');s.querySelector('.sbar i').style.width='100%'});
+  for(let i=0;i<TEST_DEFS.length;i++){const ts=$('ts'+i);if(ts){ts.className='tstatus pass';ts.textContent='pass'}}
+  $('kReady').textContent=fmt(Math.round(TOTAL*0.94));
+  $('kCoverage').textContent='94%';
+  toast('Reference layer built','2,119 of 2,255 stores campaign-ready · 142/142 tests pass');
+}
+
+function reset(){
+  if(raf)cancelAnimationFrame(raf);running=false;
+  $('runBtn').disabled=false;$('hdrState').textContent='idle';
+  ['kIngested','kMerged','kDevices','kReady'].forEach(id=>$(id).textContent='0');
+  $('kTests').firstChild.textContent='0';$('kCoverage').textContent='0%';
+  COUNTRIES.forEach((c,i)=>{const ct=$('ct'+i),cp=$('cp'+i);if(ct){ct.style.width='0';cp.textContent='0%'}});
+  document.querySelectorAll('.stage').forEach(s=>{s.classList.remove('active','done');s.querySelector('.sbar i').style.width='0'});
+  buildTests();
+  logIdx=0;logTotal=0;
+  $('log').innerHTML='<div class="log-empty">Run the pipeline to stream onboarding events.</div>';
+  $('logCount').textContent='0 events';
+  toast('Reset','Pipeline state cleared');
+}
+
+let toastTimer=null;
+function toast(t,m){
+  $('toastT').textContent=t;$('toastM').textContent=m;
+  const el=$('toast');el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3400);
+}
+</script>
+</body>
+</html>

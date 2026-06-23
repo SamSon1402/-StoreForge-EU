@@ -1,0 +1,28 @@
+[project]
+name = "storeforge-eu"
+version = "1.0.0"
+description = "Multi-country store + IoT device onboarding for the RAT platform."
+requires-python = ">=3.11"
+dependencies = [
+    "google-cloud-bigquery>=3.17",
+    "azure-storage-blob>=12.19",
+    "rapidfuzz>=3.6",
+    "pydantic-settings>=2.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.3"]
+
+[project.scripts]
+storeforge = "storeforge.pipeline:run"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

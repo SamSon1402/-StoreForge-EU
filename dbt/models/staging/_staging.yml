@@ -1,0 +1,40 @@
+version: 2
+
+sources:
+  - name: raw
+    database: mediaperf-rat-prod
+    schema: raw
+    tables:
+      - name: stores_union
+      - name: devices
+        loaded_at_field: last_seen_at
+        freshness:
+          warn_after: {count: 6, period: hour}
+          error_after: {count: 12, period: hour}
+  - name: staging
+    database: mediaperf-rat-prod
+    schema: staging
+    tables:
+      - name: store_golden
+
+models:
+  - name: stg_stores
+    description: One standardised row per physical store.
+    columns:
+      - name: store_key
+        tests: [not_null, unique]
+      - name: country
+        tests:
+          - accepted_values:
+              values: ["FR", "BE", "PL", "PT"]
+      - name: geo
+        tests: [not_null]
+
+  - name: stg_devices
+    columns:
+      - name: device_id
+        tests: [not_null, unique]
+      - name: device_type
+        tests:
+          - accepted_values:
+              values: ["ESL", "EPAPER", "DOOH"]

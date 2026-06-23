@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: dim_store
+    description: One row per physical store across FR/BE/PL/PT.
+    columns:
+      - name: store_key
+        tests: [not_null, unique]
+
+  - name: fct_store_device
+    description: Devices bound to their golden store.
+    columns:
+      - name: device_id
+        tests: [not_null, unique]
+      - name: store_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_store')
+              field: store_key
+
+  - name: store_campaign_readiness
+    description: Per-store campaign-readiness flag consumed by the delivery side.
+    columns:
+      - name: store_key
+        tests: [not_null, unique]
+      - name: is_campaign_ready
+        tests: [not_null]

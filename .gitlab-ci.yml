@@ -1,0 +1,34 @@
+stages: [lint, test, build]
+
+default:
+  image: python:3.11-slim
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip-cache"
+
+cache:
+  paths: [.pip-cache]
+
+lint:
+  stage: lint
+  script:
+    - pip install ruff
+    - ruff check src tests
+
+unit-tests:
+  stage: test
+  script:
+    - pip install -e ".[dev]"
+    - pytest -q
+
+# dbt build runs staging + marts and every schema test. A failing test exits
+# non-zero, fails the pipeline, and triggers GitLab's failure notifications.
+dbt-build:
+  stage: build
+  image: ghcr.io/dbt-labs/dbt-bigquery:1.7.latest
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - cd dbt
+    - dbt deps
+    - dbt build --target prod
